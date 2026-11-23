@@ -917,7 +917,7 @@ if ($page !== 'login' && $page !== 'podcasts' && !empty($allPodcastsNav) ):
     $isActive = $pod['handle'] === $activePodcast;
     $style = $isActive ? "background:{$color};border-color:{$color}" : '';
 ?>
-  <a href="index.php?page=<?= $page ?>&podcast=<?= urlencode($pod['handle']) ?>"
+  <a href="index.php?page=<?= urlencode($page) ?>&podcast=<?= urlencode($pod['handle']) ?>"
      class="ptab <?= $isActive ? 'active' : '' ?>"
      style="<?= $style ?>">
     <?= htmlspecialchars($pod['name']) ?>
@@ -1026,7 +1026,7 @@ if (titleEl && slugEl) {
 
 // ── GLOBAL DRAG & DROP FOR AUDIO ──────────────────────────
 (function() {
-  window.activePodcast = '<?= htmlspecialchars($activePodcast ?? '') ?>';
+  window.activePodcast = <?= json_encode($activePodcast ?? '', JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
   let dragCount = 0;
   window.addEventListener('dragenter', (e) => {
     if (e.dataTransfer && e.dataTransfer.types && Array.from(e.dataTransfer.types).includes('Files')) {
