@@ -1,8 +1,9 @@
 services:
   kutfast:
     image: kutfast:latest
-    # Or build locally:
-    # build: .
+    build:
+      context: ..
+      dockerfile: Docker/Dockerfile
     container_name: kutfast
 
     ports:
