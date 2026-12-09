@@ -11,9 +11,16 @@
   <div class="login-box fade">
     <form method="POST" action="index.php?page=login" class="login-card">
       <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
+      <?php
+        $defaultKutpodUrl = $_POST['kutpod_url'] ?? $_SESSION['kutpod_url'] ?? (defined('KUTPOD_URL') && KUTPOD_URL !== 'https://pod.example.com' ? KUTPOD_URL : '');
+      ?>
+      <div class="field">
+        <label for="kutpod_url">Servidor KutPod</label>
+        <input type="url" id="kutpod_url" name="kutpod_url" value="<?= htmlspecialchars($defaultKutpodUrl) ?>" placeholder="https://pod.tudominio.com" required autocomplete="url">
+      </div>
       <div class="field">
         <label for="user">Usuario o Email</label>
-        <input type="text" id="user" name="user" autofocus placeholder="tu@email.com" required autocomplete="username">
+        <input type="text" id="user" name="user" value="<?= htmlspecialchars($_POST['user'] ?? '') ?>" autofocus placeholder="tu@email.com" required autocomplete="username">
       </div>
       <div class="field">
         <label for="password">Contraseña</label>

@@ -30,7 +30,8 @@ function verify_csrf(): bool {
 }
 
 $auth      = new Auth();
-$kutpod    = new KutPodAPI(KUTPOD_URL, $auth->getToken());
+$activeKutpodUrl = $_SESSION['kutpod_url'] ?? KUTPOD_URL;
+$kutpod    = new KutPodAPI($activeKutpodUrl, $auth->getToken());
 $store     = new PodcastsStore(PODCASTS_FILE);
 $draftSt   = new LocalDraftsStore(DRAFTS_FILE);
 $templateSt= new TemplatesStore(TEMPLATES_FILE);
@@ -44,8 +45,17 @@ if ($page === 'logout') { $auth->logout(); header('Location: index.php'); exit; 
 
 // ── Login ─────────────────────────────────────────────────
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $page === 'login') {
-    $user = $_POST['user'] ?? '';
-    $pass = $_POST['password'] ?? '';
+    $user = trim((string)($_POST['user'] ?? ''));
+    $pass = (string)($_POST['password'] ?? '');
+    $serverUrl = trim((string)($_POST['kutpod_url'] ?? KUTPOD_URL));
+    if ($serverUrl !== '' && !preg_match('#^https?://#i', $serverUrl)) {
+        $serverUrl = 'https://' . ltrim($serverUrl, '/');
+    }
+    $serverUrl = rtrim($serverUrl, '/');
+    if (filter_var($serverUrl, FILTER_VALIDATE_URL)) {
+        $_SESSION['kutpod_url'] = $serverUrl;
+        $kutpod = new KutPodAPI($serverUrl, null);
+    }
     if ($auth->login($user, $pass, $kutpod)) {
         header('Location: index.php?page=dashboard'); exit;
     }
