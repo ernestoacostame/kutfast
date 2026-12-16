@@ -68,7 +68,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $page === 'login') {
             $error = 'Código 2FA (TOTP) incorrecto o expirado.';
         }
     } else {
-        $error = 'Usuario, contraseña inválidos o conexión fallida.';
+        $detail = trim($auth->lastError);
+        $error = $detail !== ''
+            ? 'Error de acceso: ' . $detail
+            : 'Usuario, contraseña inválidos o conexión fallida.';
     }
 }
 
