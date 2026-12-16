@@ -43,10 +43,13 @@ $success = $_GET['success'] ?? '';
 // ── Logout ────────────────────────────────────────────────
 if ($page === 'logout') { $auth->logout(); header('Location: index.php'); exit; }
 
+$requiresTotp = false;
+
 // ── Login ─────────────────────────────────────────────────
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $page === 'login') {
     $user = trim((string)($_POST['user'] ?? ''));
     $pass = (string)($_POST['password'] ?? '');
+    $totp = trim((string)($_POST['totp_code'] ?? ''));
     $serverUrl = trim((string)($_POST['kutpod_url'] ?? KUTPOD_URL));
     if ($serverUrl !== '' && !preg_match('#^https?://#i', $serverUrl)) {
         $serverUrl = 'https://' . ltrim($serverUrl, '/');
@@ -56,10 +59,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $page === 'login') {
         $_SESSION['kutpod_url'] = $serverUrl;
         $kutpod = new KutPodAPI($serverUrl, null);
     }
-    if ($auth->login($user, $pass, $kutpod)) {
+    if ($auth->login($user, $pass, $kutpod, $totp)) {
         header('Location: index.php?page=dashboard'); exit;
     }
-    $error = 'Usuario, contraseña inválidos o conexión fallida.';
+    if ($auth->requiresTotp) {
+        $requiresTotp = true;
+        if ($totp !== '') {
+            $error = 'Código 2FA (TOTP) incorrecto o expirado.';
+        }
+    } else {
+        $error = 'Usuario, contraseña inválidos o conexión fallida.';
+    }
 }
 
 // ── Guard ─────────────────────────────────────────────────

@@ -1,4 +1,6 @@
 <?php
+class KutPodTotpRequiredException extends Exception {}
+
 /**
  * KutPod REST API client
  *
@@ -20,15 +22,19 @@ class KutPodAPI {
         }
     }
 
-    public function authenticate(string $user, string $password): string {
+    public function authenticate(string $user, string $password, string $totpCode = ''): string {
         $url = $this->baseUrl . '/auth/login';
+        $payload = ['user' => $user, 'password' => $password];
+        if (trim($totpCode) !== '') {
+            $payload['totp_code'] = trim($totpCode);
+        }
         $ch = curl_init($url);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
         curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 8);
         curl_setopt($ch, CURLOPT_TIMEOUT, 20);
         curl_setopt($ch, CURLOPT_POST, true);
-        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(['user' => $user, 'password' => $password]));
+        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));
         curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
         $host = strtolower((string)(parse_url($url, PHP_URL_HOST) ?? ''));
         if ($host === 'localhost' || $host === '127.0.0.1' || str_ends_with($host, '.local')
@@ -45,6 +51,11 @@ class KutPodAPI {
             throw new Exception("KutPod connection error: " . ($curlErr ?: 'HTTP 0'));
         }
         if ($httpCode >= 400) {
+            $errJson = json_decode($raw, true);
+            $errCode = is_array($errJson) ? ($errJson['error'] ?? '') : '';
+            if ($httpCode === 401 && $errCode === 'totp_required') {
+                throw new KutPodTotpRequiredException($errJson['message'] ?? 'Se requiere un código 2FA (TOTP) válido.');
+            }
             throw new Exception("KutPod Auth HTTP {$httpCode}: " . $raw);
         }
         $data = json_decode($raw, true);
