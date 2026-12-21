@@ -1,0 +1,10 @@
+{
+    "listen_addr": "127.0.0.1:8091",
+    "base_path": "/kutfast",
+    "data_dir": "/var/www/html/ernestoacosta/kutfast",
+    "kutpod_url": "https://www.tupodcast.com",
+    "default_slug": "como-pienso-digo",
+    "max_audio_mb": 500,
+    "debug": false,
+    "session_hours": 8
+}

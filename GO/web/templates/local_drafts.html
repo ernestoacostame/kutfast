@@ -1,0 +1,28 @@
+{{define "local_drafts_content"}}
+<div class="page-head fade">
+  <h1>Borradores locales</h1>
+  <a href="{{.BasePath}}/index.php?page=publish&podcast={{.ActivePodcast | urlquery}}" class="btn btn-primary">+ Nuevo episodio</a>
+</div>
+<div class="card fade">
+  {{if .LocalDrafts}}
+    {{range .LocalDrafts}}
+    <div class="ep-row">
+      <div class="ep-info">
+        <div class="ep-title">{{if .Title}}{{.Title}}{{else}}Sin título{{end}}</div>
+        <div class="ep-sub">Guardado: {{.SavedAt}} · LUFS: {{.LufsLevel}}</div>
+      </div>
+      <div style="display:flex;gap:.5rem">
+        <a href="{{$.BasePath}}/index.php?page=publish&podcast={{$.ActivePodcast | urlquery}}&draft_id={{.DraftID | urlquery}}" class="btn btn-primary btn-sm">Editar</a>
+        <form method="POST" action="{{$.BasePath}}/index.php?page=delete_draft&podcast={{$.ActivePodcast | urlquery}}" style="margin:0">
+          <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+          <input type="hidden" name="draft_id" value="{{.DraftID}}">
+          <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
+        </form>
+      </div>
+    </div>
+    {{end}}
+  {{else}}
+    <div class="empty">No hay borradores locales guardados para {{.ActivePodcast}}.</div>
+  {{end}}
+</div>
+{{end}}

@@ -1,0 +1,23 @@
+[Unit]
+Description=KutFast (Go) - Publicador rápido para KutPod
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/kutfast
+ExecStart=/opt/kutfast/kutfast -config /opt/kutfast/config.json
+Restart=always
+RestartSec=2
+LimitNOFILE=65536
+
+# Endurecimiento básico
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/www/html/ernestoacosta/kutfast
+
+[Install]
+WantedBy=multi-user.target

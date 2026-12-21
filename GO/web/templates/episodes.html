@@ -1,0 +1,25 @@
+{{define "episodes_content"}}
+<div class="page-head fade">
+  <h1>Episodios publicados</h1>
+  <a href="{{.BasePath}}/index.php?page=publish&podcast={{.ActivePodcast | urlquery}}" class="btn btn-primary">+ Nuevo episodio</a>
+</div>
+<div class="card fade">
+  {{if .Episodes}}
+    {{range .Episodes}}
+    <div class="ep-row">
+      <div class="ep-info">
+        <div class="ep-title">{{.Title}}</div>
+        <div class="ep-sub">
+          {{if gt .EffectiveSeason 0}}T{{.EffectiveSeason}} · {{end}}
+          {{if gt .EffectiveNumber 0}}Ep. {{.EffectiveNumber}} · {{end}}
+          {{.PublishedAt}}
+        </div>
+      </div>
+      <span class="tag tag-pub">Publicado</span>
+    </div>
+    {{end}}
+  {{else}}
+    <div class="empty">No hay episodios publicados en este podcast.</div>
+  {{end}}
+</div>
+{{end}}

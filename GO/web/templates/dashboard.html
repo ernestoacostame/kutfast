@@ -1,0 +1,93 @@
+{{define "dashboard_content"}}
+<div class="dash-grid fade">
+  <div>
+    {{if .PodcastInfo}}
+    <div class="pod-card">
+      {{if .PodcastInfo.CoverURL}}
+        <img class="pod-cover" src="{{.PodcastInfo.CoverURL}}" alt="">
+      {{else}}
+        <div class="pod-cover-ph"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg></div>
+      {{end}}
+      <div class="pod-meta">
+        <h2>{{.PodcastInfo.Title}}</h2>
+        <p>{{.PodcastInfo.Host}}</p>
+      </div>
+    </div>
+    {{end}}
+
+    <div class="stat-row">
+      <div class="stat"><div class="stat-n">{{len .Episodes}}</div><div class="stat-l">Publicados</div></div>
+      <div class="stat"><div class="stat-n">{{len .Drafts}}</div><div class="stat-l">Borradores</div></div>
+      <div class="stat"><div class="stat-n">{{len .LocalDrafts}}</div><div class="stat-l">Locales</div></div>
+    </div>
+
+    {{if .LocalDrafts}}
+    <div class="card">
+      <div class="card-head">
+        <h3>Borradores locales</h3>
+        <a href="{{.BasePath}}/index.php?page=local_drafts&podcast={{.ActivePodcast | urlquery}}" class="btn btn-ghost btn-sm">Ver todos</a>
+      </div>
+      {{range .LocalDrafts}}
+      <div class="ep-row">
+        <div class="ep-info">
+          <div class="ep-title">{{if .Title}}{{.Title}}{{else}}Sin título{{end}}</div>
+          <div class="ep-sub">{{.SavedAt}}</div>
+        </div>
+        <a href="{{$.BasePath}}/index.php?page=publish&podcast={{$.ActivePodcast | urlquery}}&draft_id={{.DraftID | urlquery}}" class="btn btn-ghost btn-sm">Continuar</a>
+      </div>
+      {{end}}
+    </div>
+    {{end}}
+
+    {{if .TmpFiles}}
+    <div class="card">
+      <div class="card-head">
+        <h3>Archivos temporales ({{len .TmpFiles}})</h3>
+        <form method="POST" action="{{.BasePath}}/index.php?page=dashboard&podcast={{.ActivePodcast | urlquery}}" style="margin:0">
+          <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+          <button type="submit" name="deltmpall" value="1" class="btn btn-danger btn-sm">Limpiar todo</button>
+        </form>
+      </div>
+      {{range .TmpFiles}}
+      <div class="ep-row">
+        <div class="ep-info"><div class="ep-title">{{.Name}}</div><div class="ep-sub">{{.Size}}</div></div>
+        <form method="POST" action="{{$.BasePath}}/index.php?page=dashboard&podcast={{$.ActivePodcast | urlquery}}" style="margin:0">
+          <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+          <button type="submit" name="deltmp" value="{{.Name}}" class="btn btn-ghost btn-sm">Borrar</button>
+        </form>
+      </div>
+      {{end}}
+    </div>
+    {{end}}
+  </div>
+
+  <div>
+    <div class="card">
+      <div class="card-head">
+        <h3>Últimos episodios</h3>
+        <div style="display:flex;gap:.5rem">
+          <a href="{{.BasePath}}/index.php?page=episodes&podcast={{.ActivePodcast | urlquery}}" class="btn btn-ghost btn-sm">Ver todos</a>
+          <a href="{{.BasePath}}/index.php?page=publish&podcast={{.ActivePodcast | urlquery}}" class="btn btn-primary btn-sm">+ Publicar</a>
+        </div>
+      </div>
+      {{if .Episodes}}
+        {{range .Episodes}}
+        <div class="ep-row">
+          <div class="ep-info">
+            <div class="ep-title">{{.Title}}</div>
+            <div class="ep-sub">
+              {{if gt .EffectiveSeason 0}}T{{.EffectiveSeason}} · {{end}}
+              {{if gt .EffectiveNumber 0}}Ep. {{.EffectiveNumber}} · {{end}}
+              {{.PublishedAt}}
+            </div>
+          </div>
+          <span class="tag tag-pub">Publicado</span>
+        </div>
+        {{end}}
+      {{else}}
+        <div class="empty">No hay episodios todavía para <strong>{{.ActivePodcast}}</strong>.</div>
+      {{end}}
+    </div>
+  </div>
+</div>
+{{end}}

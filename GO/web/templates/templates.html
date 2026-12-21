@@ -1,0 +1,35 @@
+{{define "templates_content"}}
+<div class="page-head fade"><h1>Plantillas de descripción</h1></div>
+<div class="dash-grid fade">
+  <div class="card">
+    <div class="card-head"><h3>Nueva plantilla</h3></div>
+    <form method="POST" action="{{.BasePath}}/index.php?page=templates">
+      <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+      <input type="hidden" name="action" value="add">
+      <div class="field"><label>Nombre</label><input type="text" name="tpl_name" required></div>
+      <div class="field"><label>Contenido</label><textarea name="tpl_body" rows="7" required></textarea></div>
+      <button type="submit" class="btn btn-primary">Guardar plantilla</button>
+    </form>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>Plantillas guardadas</h3></div>
+    {{range .Templates}}
+    <div style="border-bottom:1px solid var(--line);padding:1rem 0">
+      <form method="POST" action="{{$.BasePath}}/index.php?page=templates">
+        <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+        <input type="hidden" name="action" value="update">
+        <input type="hidden" name="tpl_id" value="{{.ID}}">
+        <div class="field"><input type="text" name="tpl_name" value="{{.Name}}" required></div>
+        <div class="field"><textarea name="tpl_body" rows="4" required>{{.Description}}</textarea></div>
+        <div style="display:flex;gap:.5rem">
+          <button type="submit" class="btn btn-ghost btn-sm">Actualizar</button>
+          {{if ne .ID "default"}}
+          <button type="submit" name="action" value="delete" class="btn btn-danger btn-sm">Eliminar</button>
+          {{end}}
+        </div>
+      </form>
+    </div>
+    {{end}}
+  </div>
+</div>
+{{end}}

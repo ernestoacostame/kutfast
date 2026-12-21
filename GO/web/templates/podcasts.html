@@ -1,0 +1,34 @@
+{{define "podcasts_content"}}
+<div class="page-head fade"><h1>Podcasts</h1></div>
+<div class="dash-grid fade">
+  <div class="card">
+    <div class="card-head"><h3>Añadir podcast</h3></div>
+    <form method="POST" action="{{.BasePath}}/index.php?page=podcasts">
+      <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+      <input type="hidden" name="action" value="add">
+      <div class="field"><label>Nombre visible</label><input type="text" name="name" placeholder="Mi Podcast" required></div>
+      <div class="field"><label>Slug en KutPod</label><input type="text" name="handle" placeholder="mi-podcast" required></div>
+      <button type="submit" class="btn btn-primary">Añadir</button>
+    </form>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>Podcasts configurados</h3></div>
+    {{range .PodcastNav}}
+    <div class="ep-row">
+      <div class="ep-info">
+        <div class="ep-title">{{.Name}}</div>
+        <div class="ep-sub">{{.Handle}}{{if .Default}} (por defecto){{end}}</div>
+      </div>
+      {{if not .Default}}
+      <form method="POST" action="{{$.BasePath}}/index.php?page=podcasts" style="margin:0">
+        <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+        <input type="hidden" name="action" value="delete">
+        <input type="hidden" name="handle" value="{{.Handle}}">
+        <button type="submit" class="btn btn-danger btn-sm">Quitar</button>
+      </form>
+      {{end}}
+    </div>
+    {{end}}
+  </div>
+</div>
+{{end}}

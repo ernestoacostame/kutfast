@@ -1,0 +1,12 @@
+services:
+  kutfast-go:
+    build:
+      context: ..
+      dockerfile: Docker/Dockerfile
+    container_name: kutfast-go
+    restart: unless-stopped
+    ports:
+      - "8091:8091"
+    volumes:
+      - ./data:/data
+      - ./config.docker.json:/etc/kutfast/config.json:ro

@@ -1,0 +1,10 @@
+{
+  "listen_addr": "0.0.0.0:8091",
+  "base_path": "",
+  "data_dir": "/data",
+  "kutpod_url": "https://www.tupodcast.com",
+  "default_slug": "como-pienso-digo",
+  "max_audio_mb": 500,
+  "debug": false,
+  "session_hours": 8
+}

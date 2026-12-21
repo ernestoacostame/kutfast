@@ -1,0 +1,25 @@
+{{define "drafts_content"}}
+<div class="page-head fade">
+  <h1>Borradores en KutPod</h1>
+  <a href="{{.BasePath}}/index.php?page=publish&podcast={{.ActivePodcast | urlquery}}" class="btn btn-primary">+ Nuevo episodio</a>
+</div>
+<div class="card fade">
+  {{if .Drafts}}
+    {{range .Drafts}}
+    <div class="ep-row">
+      <div class="ep-info">
+        <div class="ep-title">{{.Title}}</div>
+        <div class="ep-sub">ID #{{.ID}}{{if gt .EffectiveSeason 0}} · T{{.EffectiveSeason}}{{end}}{{if gt .EffectiveNumber 0}} · Ep. {{.EffectiveNumber}}{{end}}</div>
+      </div>
+      <form method="POST" action="{{$.BasePath}}/index.php?page=publish_draft&podcast={{$.ActivePodcast | urlquery}}" style="margin:0">
+        <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+        <input type="hidden" name="episode_id" value="{{.ID}}">
+        <button type="submit" class="btn btn-primary btn-sm">Publicar ahora</button>
+      </form>
+    </div>
+    {{end}}
+  {{else}}
+    <div class="empty">No hay borradores pendientes en KutPod.</div>
+  {{end}}
+</div>
+{{end}}
