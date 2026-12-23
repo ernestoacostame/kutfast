@@ -34,20 +34,56 @@ type PodcastInfo struct {
 	Author   string `json:"author"`
 }
 
+type FlexDuration string
+
+func (d *FlexDuration) UnmarshalJSON(data []byte) error {
+	trimmed := strings.TrimSpace(string(data))
+	if trimmed == "" || trimmed == "null" {
+		*d = ""
+		return nil
+	}
+	if strings.HasPrefix(trimmed, `"`) {
+		var s string
+		if err := json.Unmarshal(data, &s); err != nil {
+			return err
+		}
+		*d = FlexDuration(s)
+		return nil
+	}
+	var num float64
+	if err := json.Unmarshal(data, &num); err != nil {
+		return err
+	}
+	secs := int(num)
+	if secs <= 0 {
+		*d = ""
+		return nil
+	}
+	h := secs / 3600
+	m := (secs % 3600) / 60
+	s := secs % 60
+	if h > 0 {
+		*d = FlexDuration(fmt.Sprintf("%d:%02d:%02d", h, m, s))
+	} else {
+		*d = FlexDuration(fmt.Sprintf("%d:%02d", m, s))
+	}
+	return nil
+}
+
 type Episode struct {
-	ID            int    `json:"id"`
-	Title         string `json:"title"`
-	Description   string `json:"description"`
-	Status        string `json:"status"`
-	Episode       int    `json:"episode"`
-	Number        int    `json:"number"`
-	EpisodeNumber int    `json:"episode_number"`
-	Season        int    `json:"season"`
-	SeasonNumber  int    `json:"season_number"`
-	EpisodeType   string `json:"episode_type"`
-	PublishedAt   string `json:"published_at"`
-	Duration      string `json:"duration"`
-	AudioURL      string `json:"audio_url"`
+	ID            int          `json:"id"`
+	Title         string       `json:"title"`
+	Description   string       `json:"description"`
+	Status        string       `json:"status"`
+	Episode       int          `json:"episode"`
+	Number        int          `json:"number"`
+	EpisodeNumber int          `json:"episode_number"`
+	Season        int          `json:"season"`
+	SeasonNumber  int          `json:"season_number"`
+	EpisodeType   string       `json:"episode_type"`
+	PublishedAt   string       `json:"published_at"`
+	Duration      FlexDuration `json:"duration"`
+	AudioURL      string       `json:"audio_url"`
 }
 
 func (e Episode) EffectiveNumber() int {
